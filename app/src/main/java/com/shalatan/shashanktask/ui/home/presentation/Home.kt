@@ -30,8 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -46,6 +44,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.shalatan.shashanktask.core.utils.formattedIndianRupee
+import com.shalatan.shashanktask.core.utils.toIndianCurrencyFormat
 import com.shalatan.shashanktask.ui.home.domain.model.Holding
 import com.shalatan.shashanktask.ui.home.domain.model.PortfolioSummary
 import com.shalatan.shashanktask.ui.theme.ShashankTaskTheme
@@ -165,10 +165,9 @@ private fun HoldingsContent(
 
             items(holdings, key = { it.symbol }) { holding ->
                 HoldingItem(
-                    holding = holding,
-                    modifier = Modifier
+                    holding = holding, modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .padding(all = 16.dp)
                 )
                 HorizontalDivider()
             }
@@ -195,9 +194,7 @@ private fun HoldingItem(
     holding: Holding, modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
+        modifier = modifier
     ) {
         // Symbol and LTP
         Row(
@@ -208,14 +205,16 @@ private fun HoldingItem(
             Text(
                 text = holding.symbol,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.W400
+                fontWeight = FontWeight.W500
             )
-            HoldingTextBlock(title = "LTP:", value = String.format("%.2f", holding.lastTradedPrice))
+            HoldingTextBlock(
+                title = "LTP:", value = holding.lastTradedPrice.toIndianCurrencyFormat()
+            )
         }
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // P&L and Investment
+        // Quantity and P&L
         Row(
             modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -234,7 +233,7 @@ private fun HoldingItem(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "₹ ${String.format("%.2f", holding.profitAndLoss)}",
+                    text = holding.profitAndLoss.toIndianCurrencyFormat(),
                     fontWeight = FontWeight.W300,
                     fontSize = 16.sp,
                     color = if (holding.profitAndLoss >= 0) Color(0xFF4CAF50) else Color(
@@ -258,7 +257,7 @@ fun HoldingTextBlock(modifier: Modifier = Modifier, title: String, value: String
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
-            text = "₹ $value", fontWeight = FontWeight.W300, fontSize = 16.sp
+            text = value, fontWeight = FontWeight.W400, fontSize = 16.sp
         )
     }
 }
@@ -272,7 +271,9 @@ private fun PortfolioSummaryCard(
 ) {
     Surface(
         modifier = modifier,
-        color = Color(0xFFF3F3F3),
+        color = Color(0xFFF5F5F5),
+        tonalElevation = 2.dp,
+        shape = RoundedCornerShape(8.dp),
         shadowElevation = 8.dp,
         border = BorderStroke(1.dp, Color(0xFFE0E0E0))
 
@@ -294,21 +295,21 @@ private fun PortfolioSummaryCard(
                     // Current Value
                     SummaryRow(
                         label = "Current Value*",
-                        value = "₹ ${String.format("%.2f", summary.currentValue)}",
+                        value = summary.currentValue.toIndianCurrencyFormat(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     // Total Investment
                     SummaryRow(
                         label = "Total Investment*",
-                        value = "₹ ${String.format("%.2f", summary.totalInvestment)}",
+                        value = summary.totalInvestment.toIndianCurrencyFormat(),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
 
                     // Today's P&L
                     SummaryRow(
-                        label = "Today's P&L*",
-                        value = "₹ ${String.format("%.2f", summary.todaysProfitAndLoss)}",
+                        label = "Today's Profit & Loss*",
+                        value = summary.todaysProfitAndLoss.formattedIndianRupee(),
                         color = if (summary.todaysProfitAndLoss >= 0) Color(0xFF4CAF50) else Color(
                             0xFFF44336
                         ),
@@ -346,7 +347,9 @@ private fun PortfolioSummaryCard(
                 }
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
-                        text = "₹ ${String.format("%.2f", summary.totalProfitAndLoss)}",
+                        text = summary.totalProfitAndLoss.formattedIndianRupee(
+                            includeSymbol = true, includePlusMinus = true
+                        ),
                         style = MaterialTheme.typography.bodyLarge,
                         color = if (summary.totalProfitAndLoss >= 0) Color(0xFF4CAF50) else Color(
                             0xFFF44336
@@ -448,7 +451,7 @@ private fun HomeScreenPreview() {
                     totalInvestment = 450000.0,
                     totalProfitAndLoss = 50000.0,
                     todaysProfitAndLoss = 5000.0
-                ), isSummaryExpanded = false
+                ), isSummaryExpanded = true
             ), onAction = {})
     }
 }
