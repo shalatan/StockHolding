@@ -10,12 +10,11 @@ object HomeContract {
         val portfolioSummary: PortfolioSummary? = null,
         val isLoading: Boolean = false,
         val error: String? = null,
-        val isSummaryExpanded: Boolean = true
+        val isSummaryExpanded: Boolean = false
     )
 
     sealed interface Action {
         data object LoadHoldings : Action
-        data object RefreshHoldings : Action
         data object ToggleSummaryExpansion : Action
         data object ClearError : Action
     }
